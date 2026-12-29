@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Book trusted pathology tests and view diagnostic services.">
+  <title>Pathology Lab & Diagnostics</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="js/config.js"></script>
+  <script defer src="js/catalog.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="index.html" data-lab-name>Pathology Lab</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#tests">Tests</a><a href="#booking">Book</a><a href="login.html">Patient portal</a>
+        <button type="button" class="ghost" data-theme-toggle aria-label="Toggle light and dark theme">Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <section class="hero">
+      <div>
+        <span class="eyebrow">Care you can count on</span>
+        <h1>Clear answers. Thoughtful care.</h1>
+        <p>Book essential diagnostic tests with a local lab team focused on accurate results, transparent pricing, and convenient service.</p>
+        <div class="toolbar">
+          <a class="button" href="#booking">Book a test</a>
+          <a class="button secondary" data-whatsapp target="_blank" rel="noopener">WhatsApp us</a>
+        </div>
+      </div>
+      <aside class="hero-card">
+        <h2>Visit or contact us</h2>
+        <p><strong>Address</strong><br><span data-lab-address></span></p>
+        <p><strong>Hours</strong><br><span data-lab-timings></span></p>
+        <p><strong>Call</strong><br><a data-lab-phone></a></p>
+        <p class="help">Please follow your clinician’s instructions for fasting and sample collection.</p>
+      </aside>
+    </section>
+    <section class="section" aria-labelledby="packages-heading">
+      <div class="section-heading"><div><span class="eyebrow">Curated panels</span><h2 id="packages-heading">Health packages</h2></div></div>
+      <div id="packages-list" class="grid grid-2"><div class="empty">Loading packages…</div></div>
+    </section>
+    <section class="section" id="tests" aria-labelledby="tests-heading">
+      <div class="section-heading"><div><span class="eyebrow">Transparent rates</span><h2 id="tests-heading">Test catalogue</h2></div></div>
+      <div class="toolbar">
+        <input id="test-search" type="search" placeholder="Search tests or categories" aria-label="Search tests">
+        <select id="category-filter" aria-label="Filter by category"><option value="">All categories</option></select>
+      </div>
+      <div id="tests-list" class="grid grid-3"><div class="empty">Loading tests…</div></div>
+    </section>
+    <section class="section" id="booking" aria-labelledby="booking-heading">
+      <div class="section-heading"><div><span class="eyebrow">Get started</span><h2 id="booking-heading">Request a booking</h2></div></div>
+      <div class="panel">
+        <form id="booking-form" class="form-grid">
+          <div class="field full"><label>Selected tests</label><div id="booking-selection" class="selection-list"><span class="help">Choose one or more tests from the catalogue.</span></div></div>
+          <div class="field"><label for="collection_address">Collection address (optional)</label><input id="collection_address" name="collection_address" maxlength="500" placeholder="Address for home collection"></div>
+          <div class="field"><label for="notes">Notes (optional)</label><input id="notes" name="notes" maxlength="500" placeholder="Preferred time or other details"></div>
+          <div class="split field full"><strong>Total: <span id="booking-total">₹0</span></strong><button type="submit">Continue to booking</button></div>
+          <p class="help field full">You’ll be asked to sign in or create an account to submit this request.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><div class="container">© <span data-lab-name></span> · <a href="login.html">Patient sign in</a></div></footer>
+</body>
+</html>
