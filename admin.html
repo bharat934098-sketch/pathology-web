@@ -134,6 +134,34 @@
         </table>
       </div>
     </section>
+    <section class="section">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">Catalogue administration</span>
+          <h2>Manage Health Packages</h2>
+        </div>
+      </div>
+      <article class="panel">
+        <h3>Create New Package</h3>
+        <form id="add-package-form" class="form-grid">
+          <div class="field"><label for="package-name">Name</label><input id="package-name" name="name" required></div>
+          <div class="field"><label for="package-price">Price (₹)</label><input id="package-price" name="price"
+              type="number" min="0" step="0.01" required></div>
+          <div class="field full"><label for="package-description">Description</label><textarea
+              id="package-description" name="description"></textarea></div>
+          <div class="field full"><span class="help">Included tests</span><div id="new-package-tests"
+              class="selection-list"></div></div>
+          <div class="field full"><label><input type="checkbox" name="is_active" checked style="width:auto"> Active in public catalogue</label></div>
+          <div class="field full"><button type="submit">Create package</button></div>
+        </form>
+      </article>
+      <div class="section-heading" style="margin-top: 1.5rem">
+        <h3>Existing packages</h3>
+      </div>
+      <div id="package-admin-list" class="grid grid-2">
+        <div class="empty">Loading packages…</div>
+      </div>
+    </section>
     <section class="section panel receipt-section">
       <h2>Receipt preview</h2>
       <p class="help">Choose Receipt in the booking queue to prepare a print-ready copy.</p>

@@ -2,10 +2,10 @@ window.SUPABASE_URL = 'https://gxgpisubhvonthxkuosg.supabase.co';
 window.SUPABASE_ANON_KEY = 'sb_publishable_hhSWnu3IW7I53QxzRf08zQ_lyEA-RsB';
 window.LAB_INFO = {
   name: 'Ashish Pathology Lab & Diagnostics',
-  address: 'Your clinic address, India',
-  timings: 'Mon–Sat, 7:00 AM–7:00 PM',
-  phone: '+91 90000 00000',
-  whatsapp: '919000000000',
+  address: 'Near Madhyanchal Gramin Bank, Ashish Jewellers, Katra, Rewa (M.P.)',
+  timings: 'Open 24×7',
+  phone: '+91 7987424437',
+  whatsapp: '917987424437',
   currency: '₹'
 };
 

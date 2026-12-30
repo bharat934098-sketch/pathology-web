@@ -2,6 +2,7 @@
   const client = window.supabaseClient;
   const $ = function (selector) { return document.querySelector(selector); };
   let bookings = [];
+  let availableTests = [];
 
   function setText(selector, text) {
     const el = $(selector);
@@ -173,15 +174,16 @@
       window.showToast('Could not load tests: ' + result.error.message, 'error');
       return;
     }
+    availableTests = result.data || [];
     const body = $('#test-admin-list');
     body.replaceChildren();
-    if (!result.data || !result.data.length) {
+    if (!availableTests.length) {
       const row = document.createElement('tr');
       row.innerHTML = '<td colspan="8" class="muted">No tests found. Add a test above to get started.</td>';
       body.appendChild(row);
       return;
     }
-    result.data.forEach(function (test) {
+    availableTests.forEach(function (test) {
       const row = document.createElement('tr');
       const name = document.createElement('input');
       name.type = 'text';
@@ -285,6 +287,8 @@
     }
     window.showToast('Test updated successfully.');
     await loadTests();
+    renderPackageTestOptions($('#new-package-tests'), []);
+    await loadPackages();
   }
 
   async function deleteTest(test) {
@@ -296,6 +300,8 @@
     }
     window.showToast('Test deleted successfully.');
     await loadTests();
+    renderPackageTestOptions($('#new-package-tests'), []);
+    await loadPackages();
   }
 
   async function addTest(event) {
@@ -322,6 +328,165 @@
     form.reset();
     window.showToast('Test added successfully.');
     await loadTests();
+    renderPackageTestOptions($('#new-package-tests'), []);
+    await loadPackages();
+  }
+
+  function renderPackageTestOptions(container, selectedTestIds) {
+    container.replaceChildren();
+    const selected = new Set(selectedTestIds || []);
+    const knownIds = new Set(availableTests.map(function (test) { return test.id; }));
+    if (!availableTests.length && !selected.size) {
+      const message = document.createElement('span');
+      message.className = 'help';
+      message.textContent = 'No tests are available to include.';
+      container.appendChild(message);
+      return;
+    }
+    availableTests.forEach(function (test) {
+      const label = document.createElement('label');
+      label.className = 'selection-item';
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.name = 'test_ids';
+      checkbox.value = test.id;
+      checkbox.checked = selected.has(test.id);
+      checkbox.style.width = 'auto';
+      label.append(checkbox, document.createTextNode(
+        test.name + (test.is_active ? '' : ' (inactive)')
+      ));
+      container.appendChild(label);
+    });
+    selectedTestIds.forEach(function (testId) {
+      if (knownIds.has(testId)) return;
+      const label = document.createElement('label');
+      label.className = 'selection-item muted';
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.name = 'test_ids';
+      checkbox.value = testId;
+      checkbox.checked = true;
+      checkbox.disabled = true;
+      checkbox.style.width = 'auto';
+      label.append(checkbox, document.createTextNode('Unavailable test (' + testId + ')'));
+      container.appendChild(label);
+    });
+  }
+
+  async function loadPackages() {
+    const result = await client.from('packages').select('*').order('name');
+    if (result.error) {
+      window.showToast('Could not load health packages: ' + result.error.message, 'error');
+      return;
+    }
+    const root = $('#package-admin-list');
+    root.replaceChildren();
+    if (!result.data || !result.data.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = 'No packages found. Create a package above to get started.';
+      root.appendChild(empty);
+      return;
+    }
+    result.data.forEach(function (pkg) {
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.innerHTML = '<form class="form-grid">' +
+        '<div class="field"><label>Package name<input name="name" required></label></div>' +
+        '<div class="field"><label>Price (₹)<input name="price" type="number" min="0" step="0.01" required></label></div>' +
+        '<div class="field full"><label>Description<textarea name="description"></textarea></label></div>' +
+        '<div class="field full"><span class="help">Included tests</span><div class="selection-list" data-package-tests></div></div>' +
+        '<div class="field full"><label><input name="is_active" type="checkbox" style="width:auto"> Active in public catalogue</label></div>' +
+        '<div class="field full table-actions"><button type="submit" class="secondary">Save package</button>' +
+        '<button type="button" class="danger" data-delete-package>Delete</button></div>' +
+        '</form>';
+      const form = card.querySelector('form');
+      form.elements.name.value = pkg.name || '';
+      form.elements.price.value = pkg.price;
+      form.elements.description.value = pkg.description || '';
+      if (typeof pkg.is_active === 'boolean') {
+        form.elements.is_active.checked = pkg.is_active;
+      } else {
+        form.elements.is_active.closest('.field').classList.add('hidden');
+      }
+      renderPackageTestOptions(form.querySelector('[data-package-tests]'), pkg.test_ids || []);
+      form.addEventListener('submit', function (event) { updatePackage(event, pkg.id); });
+      form.querySelector('[data-delete-package]').addEventListener('click', function () {
+        deletePackage(pkg);
+      });
+      root.appendChild(card);
+    });
+  }
+
+  async function addPackage(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (!(form instanceof HTMLFormElement)) {
+      window.showToast('Package form is unavailable. Please try again.', 'error');
+      return;
+    }
+    const data = new FormData(form);
+    const name = String(data.get('name') || '').trim();
+    const amount = Number(data.get('price'));
+    if (!name || !Number.isFinite(amount) || amount < 0) {
+      window.showToast('Enter a package name and a valid non-negative price.', 'error');
+      return;
+    }
+    const result = await client.from('packages').insert({
+      name: name,
+      description: String(data.get('description') || '').trim(),
+      test_ids: data.getAll('test_ids'),
+      price: amount,
+      is_active: data.get('is_active') === 'on'
+    });
+    if (result.error) {
+      window.showToast('Could not create package: ' + result.error.message, 'error');
+      return;
+    }
+    form.reset();
+    renderPackageTestOptions($('#new-package-tests'), []);
+    window.showToast('Health package created successfully.');
+    await loadPackages();
+  }
+
+  async function updatePackage(event, packageId) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const name = String(data.get('name') || '').trim();
+    const amount = Number(data.get('price'));
+    if (!name || !Number.isFinite(amount) || amount < 0) {
+      window.showToast('Enter a package name and a valid non-negative price.', 'error');
+      return;
+    }
+    const changes = {
+      name: name,
+      description: String(data.get('description') || '').trim(),
+      test_ids: Array.from(form.querySelectorAll('[data-package-tests] input[name="test_ids"]:checked'))
+        .map(function (checkbox) { return checkbox.value; }),
+      price: amount
+    };
+    if (form.elements.is_active && !form.elements.is_active.closest('.field').classList.contains('hidden')) {
+      changes.is_active = form.elements.is_active.checked;
+    }
+    const result = await client.from('packages').update(changes).eq('id', packageId);
+    if (result.error) {
+      window.showToast('Could not update package: ' + result.error.message, 'error');
+      return;
+    }
+    window.showToast('Health package updated successfully.');
+    await loadPackages();
+  }
+
+  async function deletePackage(pkg) {
+    if (!window.confirm('Delete "' + pkg.name + '"? This cannot be undone.')) return;
+    const result = await client.from('packages').delete().eq('id', pkg.id);
+    if (result.error) {
+      window.showToast('Could not delete package: ' + result.error.message, 'error');
+      return;
+    }
+    window.showToast('Health package deleted successfully.');
+    await loadPackages();
   }
 
   document.addEventListener('DOMContentLoaded', async function () {
@@ -329,7 +494,10 @@
     if (!await guardAdmin()) return;
     $('#report-upload-form').addEventListener('submit', uploadReport);
     $('#add-test-form').addEventListener('submit', addTest);
+    $('#add-package-form').addEventListener('submit', addPackage);
     await Promise.all([loadBookings(), loadTests()]);
+    renderPackageTestOptions($('#new-package-tests'), []);
+    await loadPackages();
     const bookingSelect = $('#report-booking');
     bookings.forEach(function (booking) {
       const label = booking.id.slice(0, 8) + ' · ' + (booking.profiles?.full_name || 'Patient') + ' · ' + new Date(booking.created_at).toLocaleDateString();
