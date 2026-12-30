@@ -1,7 +1,7 @@
 window.SUPABASE_URL = 'https://gxgpisubhvonthxkuosg.supabase.co';
 window.SUPABASE_ANON_KEY = 'sb_publishable_hhSWnu3IW7I53QxzRf08zQ_lyEA-RsB';
 window.LAB_INFO = {
-  name: 'Pathology Lab & Diagnostics',
+  name: 'Ashish Pathology Lab & Diagnostics',
   address: 'Your clinic address, India',
   timings: 'Mon–Sat, 7:00 AM–7:00 PM',
   phone: '+91 90000 00000',

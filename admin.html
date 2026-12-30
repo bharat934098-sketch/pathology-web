@@ -4,7 +4,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lab management | Pathology Lab</title>
+  <meta name="description" content="Ashish Pathology Lab &amp; Diagnostics — online blood test booking, diagnostic packages, and lab reports.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta property="og:title" content="Lab Management | Ashish Pathology Lab &amp; Diagnostics">
+  <meta property="og:description" content="Ashish Pathology Lab &amp; Diagnostics — online blood test booking, diagnostic packages, and lab reports.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://bharat934098-sketch.github.io/pathology-web/admin.html">
+  <title>Lab Management | Ashish Pathology Lab &amp; Diagnostics</title>
   <link rel="stylesheet" href="css/styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="js/config.js"></script>
@@ -14,7 +20,7 @@
 
 <body>
   <header class="site-header">
-    <div class="container nav"><a class="brand" href="index.html" data-lab-name>Pathology Lab</a>
+    <div class="container nav"><a class="brand" href="index.html" data-lab-name>Ashish Pathology Lab &amp; Diagnostics</a>
       <nav class="nav-links"><a href="index.html">Public site</a><button type="button" class="ghost"
           data-theme-toggle>Theme</button><button type="button" class="secondary" data-sign-out>Sign out</button></nav>
     </div>
@@ -59,7 +65,7 @@
         </table>
       </div>
     </section>
-    <section class="section grid grid-2">
+    <section class="section">
       <article class="panel">
         <h2>Upload a report</h2>
         <form id="report-upload-form" class="form-grid">
@@ -76,8 +82,16 @@
           <div class="field full"><button type="submit">Upload report &amp; mark Ready</button></div>
         </form>
       </article>
+    </section>
+    <section class="section">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">Catalogue administration</span>
+          <h2>Manage Tests &amp; Prices</h2>
+        </div>
+      </div>
       <article class="panel">
-        <h2>Add a test</h2>
+        <h3>Add a test</h3>
         <form id="add-test-form" class="form-grid">
           <div class="field"><label for="test-name">Name</label><input id="test-name" name="name" maxlength="160"
               required></div>
@@ -89,29 +103,32 @@
               value="Blood" maxlength="80" required></div>
           <div class="field"><label for="test-time">Report time</label><input id="test-time" name="report_time"
               value="Within 24 hours" maxlength="80" required></div>
-          <div class="field"><label for="test-description">Description</label><input id="test-description"
-              name="description" maxlength="500"></div>
+          <div class="field"><label for="test-description">Description</label><textarea id="test-description"
+              name="description" maxlength="500"></textarea></div>
+          <div class="field full"><label><input type="checkbox" name="is_active" checked style="width:auto"> Active in public catalogue</label></div>
           <div class="field full"><button type="submit">Add test</button></div>
         </form>
       </article>
-    </section>
-    <section class="section">
-      <div class="section-heading">
-        <h2>Test rates &amp; visibility</h2>
+      <div class="section-heading" style="margin-top: 1.5rem">
+        <h3>Tests &amp; prices</h3>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Test</th>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Description</th>
+              <th>Sample</th>
+              <th>Report time</th>
               <th>Price (₹)</th>
-              <th>Visibility</th>
+              <th>Active</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody id="test-admin-list">
             <tr>
-              <td colspan="4">Loading…</td>
+              <td colspan="8">Loading tests…</td>
             </tr>
           </tbody>
         </table>
@@ -124,7 +141,7 @@
     </section>
   </main>
   <footer class="footer">
-    <div class="container"><span data-lab-name></span> manager portal</div>
+    <div class="container"><span data-lab-name>Ashish Pathology Lab &amp; Diagnostics</span> manager portal</div>
   </footer>
 </body>
 

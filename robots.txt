@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://bharat934098-sketch.github.io/pathology-web/sitemap.xml

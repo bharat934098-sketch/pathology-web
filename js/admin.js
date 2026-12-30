@@ -175,48 +175,152 @@
     }
     const body = $('#test-admin-list');
     body.replaceChildren();
-    (result.data || []).forEach(function (test) {
+    if (!result.data || !result.data.length) {
       const row = document.createElement('tr');
-      row.innerHTML = '<td></td><td><input type="number" min="0" step="0.01" aria-label="Test price"></td><td></td><td><button type="button" class="secondary">Save price</button> <button type="button"></button></td>';
-      row.querySelector('td').textContent = test.name + ' · ' + test.category;
-      const price = row.querySelector('input');
+      row.innerHTML = '<td colspan="8" class="muted">No tests found. Add a test above to get started.</td>';
+      body.appendChild(row);
+      return;
+    }
+    result.data.forEach(function (test) {
+      const row = document.createElement('tr');
+      const name = document.createElement('input');
+      name.type = 'text';
+      name.value = test.name || '';
+      name.maxLength = 160;
+      name.setAttribute('aria-label', 'Test name');
+      const category = document.createElement('input');
+      category.type = 'text';
+      category.value = test.category || '';
+      category.maxLength = 80;
+      category.setAttribute('aria-label', 'Test category');
+      const description = document.createElement('textarea');
+      description.value = test.description || '';
+      description.maxLength = 500;
+      description.setAttribute('aria-label', 'Test description');
+      const sampleType = document.createElement('input');
+      sampleType.type = 'text';
+      sampleType.value = test.sample_type || '';
+      sampleType.maxLength = 80;
+      sampleType.setAttribute('aria-label', 'Sample type');
+      const reportTime = document.createElement('input');
+      reportTime.type = 'text';
+      reportTime.value = test.report_time || '';
+      reportTime.maxLength = 80;
+      reportTime.setAttribute('aria-label', 'Report time');
+      const price = document.createElement('input');
+      price.type = 'number';
+      price.min = '0';
+      price.step = '0.01';
       price.value = test.price;
-      const activeCell = row.querySelectorAll('td')[2];
-      activeCell.textContent = test.is_active ? 'Visible' : 'Hidden';
-      const buttons = row.querySelectorAll('button');
-      buttons[0].addEventListener('click', async function () {
-        const amount = Number(price.value);
-        if (!Number.isFinite(amount) || amount < 0) {
-          window.showToast('Enter a valid non-negative price.', 'error');
-          return;
-        }
-        const update = await client.from('tests').update({ price: amount }).eq('id', test.id);
-        if (update.error) window.showToast('Price update failed: ' + update.error.message, 'error');
-        else window.showToast('Test price updated.');
+      price.setAttribute('aria-label', 'Test price in rupees');
+
+      [name, category, description, sampleType, reportTime, price].forEach(function (input) {
+        const cell = document.createElement('td');
+        cell.appendChild(input);
+        row.appendChild(cell);
       });
-      buttons[1].textContent = test.is_active ? 'Hide' : 'Activate';
-      buttons[1].addEventListener('click', async function () {
-        const update = await client.from('tests').update({ is_active: !test.is_active }).eq('id', test.id);
-        if (update.error) window.showToast('Visibility update failed: ' + update.error.message, 'error');
-        else await loadTests();
+
+      const activeCell = document.createElement('td');
+      if (typeof test.is_active === 'boolean') {
+        const active = document.createElement('input');
+        active.type = 'checkbox';
+        active.checked = test.is_active;
+        active.setAttribute('aria-label', 'Test active in public catalogue');
+        active.style.width = 'auto';
+        activeCell.appendChild(active);
+      } else {
+        activeCell.textContent = '—';
+      }
+      row.appendChild(activeCell);
+
+      const actions = document.createElement('td');
+      const save = document.createElement('button');
+      save.type = 'button';
+      save.className = 'secondary';
+      save.textContent = 'Save';
+      save.addEventListener('click', function () {
+        updateTest(test.id, {
+          name: name.value,
+          category: category.value,
+          description: description.value,
+          sample_type: sampleType.value,
+          report_time: reportTime.value,
+          price: price.value,
+          is_active: typeof test.is_active === 'boolean' ? activeCell.querySelector('input').checked : undefined
+        });
       });
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'danger';
+      remove.textContent = 'Delete';
+      remove.addEventListener('click', function () { deleteTest(test); });
+      actions.className = 'table-actions';
+      actions.append(save, remove);
+      row.appendChild(actions);
       body.appendChild(row);
     });
   }
 
+  async function updateTest(id, values) {
+    const name = values.name.trim();
+    const category = values.category.trim();
+    const amount = Number(values.price);
+    if (!name || !category || !Number.isFinite(amount) || amount < 0) {
+      window.showToast('Enter a test name, category, and valid non-negative price.', 'error');
+      return;
+    }
+    const changes = {
+      name: name,
+      category: category,
+      description: values.description.trim(),
+      sample_type: values.sample_type.trim(),
+      report_time: values.report_time.trim(),
+      price: amount
+    };
+    if (typeof values.is_active === 'boolean') changes.is_active = values.is_active;
+    const result = await client.from('tests').update(changes).eq('id', id);
+    if (result.error) {
+      window.showToast('Could not update test: ' + result.error.message, 'error');
+      return;
+    }
+    window.showToast('Test updated successfully.');
+    await loadTests();
+  }
+
+  async function deleteTest(test) {
+    if (!window.confirm('Delete "' + test.name + '"? This cannot be undone.')) return;
+    const result = await client.from('tests').delete().eq('id', test.id);
+    if (result.error) {
+      window.showToast('Could not delete test: ' + result.error.message, 'error');
+      return;
+    }
+    window.showToast('Test deleted successfully.');
+    await loadTests();
+  }
+
   async function addTest(event) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    if (!(form instanceof HTMLFormElement)) {
+      window.showToast('Test form is unavailable. Please try again.', 'error');
+      return;
+    }
+    const data = new FormData(form);
     const result = await client.from('tests').insert({
-      name: data.get('name'), category: data.get('category'), description: data.get('description'),
-      sample_type: data.get('sample_type'), report_time: data.get('report_time'), price: Number(data.get('price'))
+      name: String(data.get('name')).trim(),
+      category: String(data.get('category')).trim(),
+      description: String(data.get('description') || '').trim(),
+      sample_type: String(data.get('sample_type')).trim(),
+      report_time: String(data.get('report_time')).trim(),
+      price: Number(data.get('price')),
+      is_active: data.get('is_active') === 'on'
     });
     if (result.error) {
       window.showToast('Could not add test: ' + result.error.message, 'error');
       return;
     }
-    event.currentTarget.reset();
-    window.showToast('Test added.');
+    form.reset();
+    window.showToast('Test added successfully.');
     await loadTests();
   }
 
